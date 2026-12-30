@@ -11,6 +11,7 @@ import {
   createBanner,
   createAgentIFrame,
   createFallback,
+  setPlaceholderColors,
   createWidgetIFrame,
   AGENT_FRAME_CLASSNAME,
   createWidgetPlaceholder,
@@ -630,7 +631,7 @@ export class FriendlyCaptchaSDK {
       unreachable = true;
       // Keep a reference since reset() replaces widgetPlaceholder.
       const placeholder = widgetPlaceholder;
-      placeholder.style.borderColor = "#f00";
+      setPlaceholderColors(placeholder, opts, true);
       placeholder.style.fontSize = "12px";
       createFallback(placeholder, origin, language);
       setUnreachableState(detail, attempt, origin);
@@ -670,8 +671,7 @@ export class FriendlyCaptchaSDK {
           const nextIndex = getRetryOriginIndex(nextAttempt, retryOrigins);
           currentOrigin = retryOrigins[nextIndex] || currentOrigin;
 
-          widgetPlaceholder.style.backgroundColor = "#fee";
-          widgetPlaceholder.style.color = "#222";
+          setPlaceholderColors(widgetPlaceholder, opts, true);
           widgetPlaceholder.textContent = getLocalizedText(language, "retrying") + ` (${attempt})`;
 
           console.warn(`[Friendly Captcha] Retrying widget ${widgetId} iframe load.`);
