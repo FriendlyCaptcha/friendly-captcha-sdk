@@ -115,7 +115,7 @@ export function createWidgetIFrame(
 }
 
 function isDarkTheme(theme: CreateWidgetOptions["theme"]) {
-  return !!(
+  return (
     theme === "dark" ||
     (theme === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
   );
@@ -125,17 +125,12 @@ function isDarkTheme(theme: CreateWidgetOptions["theme"]) {
  * Colors the placeholder box the same as the widget that is served in the iframe.
  * @internal
  */
-export function setPlaceholderColors(el: HTMLElement, opts: CreateWidgetOptions, isError: boolean) {
-  const isDark = isDarkTheme(opts.theme);
+export function setPlaceholderColors(el: HTMLElement, opts: CreateWidgetOptions, isError?: boolean) {
+  const d = isDarkTheme(opts.theme);
   const s = el.style;
-  s.color = isDark ? "#fff" : "#222";
-  if (isError) {
-    s.backgroundColor = isDark ? "#140000" : "#fff2f2";
-    s.borderColor = isDark ? "#a50000" : "#e00";
-  } else {
-    s.backgroundColor = isDark ? "#171717" : "#fafafa";
-    s.borderColor = isDark ? "#333" : "#ddd";
-  }
+  s.color = d ? "#fff" : "#222";
+  s.backgroundColor = d ? (isError ? "#140000" : "#171717") : isError ? "#fff2f2" : "#fafafa";
+  s.borderColor = d ? (isError ? "#a50000" : "#333") : isError ? "#e00" : "#ddd";
 }
 
 /**
@@ -151,7 +146,7 @@ export function createWidgetPlaceholder(opts: CreateWidgetOptions) {
 
   s.borderRadius = "4px";
   s.border = "1px solid";
-  setPlaceholderColors(el, opts, false);
+  setPlaceholderColors(el, opts);
   s.padding = "8px";
   s.height = s.width = "100%";
   s.fontSize = "14px";
