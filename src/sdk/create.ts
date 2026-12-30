@@ -114,6 +114,30 @@ export function createWidgetIFrame(
   return el;
 }
 
+function isDarkTheme(theme: CreateWidgetOptions["theme"]) {
+  return !!(
+    theme === "dark" ||
+    (theme === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+  );
+}
+
+/**
+ * Colors the placeholder box the same as the widget that is served in the iframe.
+ * @internal
+ */
+export function setPlaceholderColors(el: HTMLElement, opts: CreateWidgetOptions, isError: boolean) {
+  const isDark = isDarkTheme(opts.theme);
+  const s = el.style;
+  s.color = isDark ? "#fff" : "#222";
+  if (isError) {
+    s.backgroundColor = isDark ? "#140000" : "#fff2f2";
+    s.borderColor = isDark ? "#a50000" : "#e00";
+  } else {
+    s.backgroundColor = isDark ? "#171717" : "#fafafa";
+    s.borderColor = isDark ? "#333" : "#ddd";
+  }
+}
+
 /**
  * Creates a placeholder box that is shown while the widget is loading.
  * This is useful if the widget takes a while to load, or never ends up loading: the user will see a box with some text
@@ -125,16 +149,9 @@ export function createWidgetPlaceholder(opts: CreateWidgetOptions) {
   el.classList.add(WIDGET_PLACEHOLDER_CLASSNAME);
   const s = el.style;
 
-  const isDark =
-    opts.theme === "dark" ||
-    (opts.theme === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-
-  s.color = isDark ? "#fff" : "#222";
-  s.backgroundColor = isDark ? "#171717" : "#fafafa";
-
   s.borderRadius = "4px";
   s.border = "1px solid";
-  s.borderColor = "#ddd";
+  setPlaceholderColors(el, opts, false);
   s.padding = "8px";
   s.height = s.width = "100%";
   s.fontSize = "14px";
@@ -162,9 +179,7 @@ export function createBanner(opts: CreateWidgetOptions) {
 
   const language = getLanguageFromOptionsOrParent(opts);
 
-  const isDark =
-    opts.theme === "dark" ||
-    (opts.theme === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const isDark = isDarkTheme(opts.theme);
 
   let primaryColor = "#565656";
   let secondaryColor = "#a2a2a2";
@@ -233,7 +248,7 @@ export function createFallback(el: HTMLElement, apiOrigin: string, language: str
     const style = l.style;
     setCommonTextStyles(style);
     style.textDecoration = "underline";
-    style.color = "#565656";
+    style.color = "inherit";
     l.onmouseenter = () => (style.textDecoration = "none");
     l.onmouseleave = () => (style.textDecoration = "underline");
     return l;
